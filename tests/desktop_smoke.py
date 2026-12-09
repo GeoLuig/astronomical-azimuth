@@ -24,7 +24,7 @@ def main():
                 assert request['elevation'] == '750'
             else:
                 assert 'elevation' not in request
-            assert ('Lunar center azimuth' if mode == 'moon' else 'Azimuth from north') in view.output.get(), view.output.get()
+            assert ('Lunar center azimuth' if mode == 'moon' else 'Azimuth') in view.output.get(), view.output.get()
             assert 'gon' in view.output.get(), view.output.get()
             if mode == 'moon':
                 assert 'Apparent semidiameter' in view.output.get(), view.output.get()

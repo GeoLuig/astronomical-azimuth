@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT))
 from engine.azimuth import Engine, PLANETS
 
 TITLE = {'stars': 'Stars', 'planets': 'Planets', 'moon': 'Moon'}
-LABELS = {'azimuth': 'Azimuth from north', 'altitude': 'Airless altitude', 'zenith': 'Airless zenith angle',
+LABELS = {'azimuth': 'Azimuth', 'altitude': 'Airless altitude', 'zenith': 'Airless zenith angle',
           'refracted_altitude': 'Refracted altitude', 'refracted_zenith': 'Refracted zenith angle',
           'semidiameter': 'Apparent semidiameter (airless sphere)', 'diameter': 'Diameter for selected model',
           'lower_limb': 'Minimum-azimuth limb (− offset)', 'higher_limb': 'Maximum-azimuth limb (+ offset)'}

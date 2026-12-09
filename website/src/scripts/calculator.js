@@ -7,7 +7,7 @@ const phase = document.querySelector('#phase');
 const correction = document.querySelector('#limb-correction');
 const warnings = document.querySelector('#warnings');
 const labels = {
-  azimuth: 'Azimuth from north',
+  azimuth: 'Azimuth',
   altitude: 'Altitude — without atmospheric refraction',
   zenith: 'Zenith angle — without atmospheric refraction',
   refracted_altitude: 'Altitude — with atmospheric refraction',
