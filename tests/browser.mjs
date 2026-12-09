@@ -34,8 +34,15 @@ async function checkPages(context) {
   const inspection = await context.newPage();
   const links = new Set();
   await inspection.emulateMedia({ colorScheme: 'dark' });
+  const visit = async (url) => {
+    await inspection.goto(url);
+    if (new URL(url).pathname === new URL(`${site}calculators/stars/`).pathname) {
+      // The test owns this tab. Let automatic startup finish before leaving or closing it.
+      await waitForStars(inspection);
+    }
+  };
   for (const route of pages) {
-    await inspection.goto(site + route);
+    await visit(site + route);
     for (const url of await inspection.locator('a[href], img[src]').evaluateAll((elements) =>
       elements.map((element) => element.href || element.src))) {
       if (new URL(url).origin === origin) links.add(url);
@@ -93,7 +100,7 @@ async function checkPages(context) {
     assert.ok((await context.request.get(url)).ok(), `${url} did not return HTTP success`);
     const { hash } = new URL(url);
     if (hash) {
-      await inspection.goto(url);
+      await visit(url);
       assert.ok(await inspection.locator(hash).count(), `${url} has no fragment target`);
     }
   }
@@ -303,6 +310,7 @@ try {
   assert.equal(nasaRequests + vizierRequests, 0);
 
   await page.goto(site);
+  await page.setViewportSize({ width: 360, height: 800 });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   if (process.env.AZIMUTH_SCREENSHOTS) await page.screenshot({ path: `${root}test-results/home-mobile.png`, fullPage: true });
   const linksChecked = await checkPages(context);
