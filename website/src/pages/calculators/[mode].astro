@@ -1,0 +1,88 @@
+---
+import Shell from '../../components/Shell.astro';
+import { base, calculators, paper, title } from '../../content/site.js';
+
+export function getStaticPaths() {
+  return Object.keys(calculators).map((mode) => ({ params: { mode } }));
+}
+const { mode } = Astro.params;
+const { title: name, description } = calculators[mode];
+const stars = mode === 'stars';
+const moon = mode === 'moon';
+---
+<Shell title={`${name} Calculator · Astronomical Azimuth`} description={description}>
+  <div class="calc-hero"><div class="wrap">
+    <nav class="tool-nav" aria-label="Calculators">
+      {Object.entries(calculators).map(([id, option]) => <a href={`${base}calculators/${id}/`} aria-current={id === mode ? 'page' : undefined}>{option.title}</a>)}
+    </nav>
+    <h1>{name} Calculator</h1><p>{description}</p>
+  </div></div>
+  <div class="wrap block calc-layout">
+    <form id="calculator" class="form-panel" data-mode={mode} data-runtime={`${base}runtime/`}>
+      <h2>Observation inputs</h2>
+      <fieldset><legend>Observer coordinates</legend>
+        {[['Latitude', 'lat', 90, 46, 'N', 'S'], ['Longitude', 'lon', 180, 9, 'E', 'W']].map(([label, key, max, initial, a, b]) => (
+          <div class="coordinate">
+            <p>{label}</p>
+            <div class="coordinate-fields">
+              <label>Degrees<input type="number" aria-label={`${label} degrees`} name={`${key}-d`} min="0" max={max} value={initial} required /></label>
+              <label>Minutes<input type="number" aria-label={`${label} minutes`} name={`${key}-m`} min="0" max="59" value="0" required /></label>
+              <label>Seconds<input type="number" aria-label={`${label} seconds`} name={`${key}-s`} min="0" max="59.999999" step="any" value="0" required /></label>
+              <label>Hemisphere<select aria-label={`${label} hemisphere`} name={`${key}-h`}><option>{a}</option><option>{b}</option></select></label>
+            </div>
+          </div>
+        ))}
+        {moon && <>
+          <label class="field">WGS84 ellipsoidal height (m)<input name="elevation" type="number" min="-500" max="10000" step="any" value="0" required /></label>
+          <p class="fine">Enter geodetic coordinates. The calculation uses the ellipsoid normal as the local vertical.</p>
+        </>}
+      </fieldset>
+      <fieldset><legend>Observation time</legend>
+        <div class="two-fields">
+          <label>Date (UTC)<input name="date" type="date" min="1900-01-01" max="2052-12-31" value="2024-08-15" required /></label>
+          <label>Time (UTC)<input name="time" type="time" step="0.001" value="21:00:00" required /></label>
+        </div>
+        <p class="fine">Enter the UTC date and time directly.</p>
+      </fieldset>
+      <fieldset><legend>{moon ? 'Lunar limb geometry' : 'Celestial target'}</legend>
+        {stars ? <>
+          <label class="field">Star or custom HIP number<select name="star" id="star-preset"><option value="11767">Polaris · HIP 11767</option><option value="54061">Dubhe · HIP 54061</option><option value="97649">Altair · HIP 97649</option><option value="32349">Sirius · HIP 32349</option><option value="30438">Canopus · HIP 30438</option><option value="custom">Custom</option></select></label>
+          <label class="field" id="hip-field" hidden>Hipparcos number<input type="number" name="hip" min="1" max="120404" value="11767" disabled /></label>
+        </> : moon ? <>
+          <label class="field">Limb model<select name="model"><option value="projected">Projected spherical disc</option><option value="legacy">Legacy azimuth offset</option></select></label>
+          <p class="fine">Limb azimuths are airless and refer to the full spherical disk. <a href={`${base}lunar-limb-correction/`}>Lunar Limb Correction</a></p>
+        </> : <>
+          <label class="field">Solar-system target<select name="target"><option>Venus</option><option>Mars</option><option>Jupiter</option><option selected>Saturn</option><option value="Moon">Moon (center)</option></select></label>
+          <p class="fine">DE421 supplies system barycenters for Jupiter and Saturn.</p>
+        </>
+        }
+      </fieldset>
+      {!moon && <fieldset><legend>Atmosphere</legend>
+        <div class="two-fields">
+          <label>Temperature (°C)<input name="temperature" type="number" min="-100" max="100" step="any" value="20" required /></label>
+          <label>Pressure (hPa)<input name="pressure" type="number" min="0" max="1200" step="any" value="1010" required /></label>
+        </div><p class="fine">Enter 0 hPa to disable refraction. Refraction affects altitude and zenith angle.</p>
+      </fieldset>}
+      <button class="button ink" id="calculate" type="submit" disabled>Calculate <span aria-hidden="true">→</span></button>
+      <noscript><p>JavaScript is required to run the calculator in your browser.</p></noscript>
+    </form>
+    <div>
+      <section class="result-panel" aria-labelledby="result-heading">
+        <h2 id="result-heading">Horizontal coordinates</h2>
+        <p class="fine">Azimuth increases clockwise from north. Zenith angle is 90° minus altitude. {moon && 'Minimum and maximum are relative to the center, including when a limb crosses north.'}</p>
+        <p id="status" role="status">{stars ? 'Loading the Stars calculator and Hipparcos catalogue…' : 'Calculate to see the result. The first run loads the astronomy engine and ephemeris.'}</p>
+        <div id="results" hidden>
+          <div class="table-scroll"><table><thead><tr><th scope="col">Angle</th><th scope="col">Degrees</th><th scope="col">DMS</th><th scope="col">Gons</th></tr></thead><tbody id="angle-rows"></tbody></table></div>
+          {moon && <p id="limb-correction" hidden></p>}
+          <p id="phase" hidden></p>
+          <ul id="warnings" class="warning" hidden></ul>
+        </div>
+      </section>
+      <aside class="calc-reference"><h2>Primary scientific reference</h2><p>Barazzetti, L. (2025). {title}. <em>Sensors</em>, 25(6), 1871. <a href={paper}>Read the Paper</a>.</p><a href={`${base}#cite`}>How to Cite</a></aside>
+    </div>
+  </div>
+</Shell>
+
+<script>
+  import '../../scripts/calculator.js';
+</script>

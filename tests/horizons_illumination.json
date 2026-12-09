@@ -1,0 +1,12 @@
+[
+  {
+    "utc": "2024-08-15T21:00:00",
+    "illumination_percent": 80.90547,
+    "source": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27301%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272024-08-15+21%3A00%3A00%27&STOP_TIME=%272024-08-15+21%3A01%3A00%27&STEP_SIZE=%271+min%27&QUANTITIES=%2710%27&CSV_FORMAT=%27YES%27&EXTRA_PREC=%27YES%27"
+  },
+  {
+    "utc": "2024-08-20T21:00:00",
+    "illumination_percent": 98.1675,
+    "source": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27301%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272024-08-20+21%3A00%3A00%27&STOP_TIME=%272024-08-20+21%3A01%3A00%27&STEP_SIZE=%271+min%27&QUANTITIES=%2710%27&CSV_FORMAT=%27YES%27&EXTRA_PREC=%27YES%27"
+  }
+]

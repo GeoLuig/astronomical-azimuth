@@ -1,0 +1,18 @@
+{
+  "latitude": [46, 10, 15.89, "N"],
+  "longitude": [9, 53, 5.51, "E"],
+  "height_m": 0,
+  "date": "2024-08-09",
+  "utc_offset_hours": 2,
+  "samples": [
+    {"local": "21:00", "reported_arcsec": 29.358, "legacy_delta_arcsec": 29.366833},
+    {"local": "21:15", "reported_arcsec": 20.593, "legacy_delta_arcsec": 20.601656},
+    {"local": "21:30", "reported_arcsec": 13.309, "legacy_delta_arcsec": 13.317642},
+    {"local": "21:45", "reported_arcsec": 7.563, "legacy_delta_arcsec": 7.571313},
+    {"local": "22:00", "reported_arcsec": 3.402, "legacy_delta_arcsec": 3.410087}
+  ],
+  "assumed_stopwatch_start_cest": "21:06:00",
+  "reported_mean_arcsec": 12.42,
+  "graph_marker": {"mean_altitude_deg": 9.527742, "mean_additional_arcsec": 12.431951},
+  "published_discrepancy_arcsec": -28.4
+}

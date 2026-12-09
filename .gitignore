@@ -1,0 +1,12 @@
+/source_materials/
+/.venv/
+/.cache/
+__pycache__/
+*.py[cod]
+/website/node_modules/
+/website/.astro/
+/website/dist/
+/website/public/runtime/
+/website/public/downloads/
+/test-results/
+/DEPLOYMENT_REPORT.local.md

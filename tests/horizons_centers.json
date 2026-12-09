@@ -1,0 +1,22 @@
+[
+  {
+    "target": "Saturn",
+    "latitude": 46,
+    "longitude": 9,
+    "height_km": 0,
+    "utc": "2024-08-15T21:00:00",
+    "azimuth": 116.439248569,
+    "altitude": 14.533072934,
+    "source": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27699%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27coord%40399%27&COORD_TYPE=%27GEODETIC%27&SITE_COORD=%279%2C46%2C0%27&START_TIME=%272024-08-15+21%3A00%3A00%27&STOP_TIME=%272024-08-15+21%3A01%3A00%27&STEP_SIZE=%271+min%27&QUANTITIES=%274%27&APPARENT=%27AIRLESS%27&EXTRA_PREC=%27YES%27&CSV_FORMAT=%27YES%27&ELEV_CUT=%27-90%27&TIME_DIGITS=%27SECONDS%27"
+  },
+  {
+    "target": "Jupiter",
+    "latitude": 35,
+    "longitude": -105.5,
+    "height_km": 1.5,
+    "utc": "2025-02-20T05:00:00",
+    "azimuth": 266.675879653,
+    "altitude": 44.847026919,
+    "source": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27599%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27coord%40399%27&COORD_TYPE=%27GEODETIC%27&SITE_COORD=%27254.5%2C35%2C1.5%27&START_TIME=%272025-02-20+05%3A00%3A00%27&STOP_TIME=%272025-02-20+05%3A01%3A00%27&STEP_SIZE=%271+min%27&QUANTITIES=%274%27&APPARENT=%27AIRLESS%27&EXTRA_PREC=%27YES%27&CSV_FORMAT=%27YES%27&ELEV_CUT=%27-90%27&TIME_DIGITS=%27SECONDS%27"
+  }
+]

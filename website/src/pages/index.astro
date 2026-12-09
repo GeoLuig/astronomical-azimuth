@@ -1,0 +1,84 @@
+---
+import Shell from '../components/Shell.astro';
+import { base, calculators, paper, title } from '../content/site.js';
+import citation from '../content/paper.bib?raw';
+const subtitle = 'Integrating Modern Computing with Traditional Techniques';
+---
+<Shell title={`${title} | Astronomical Azimuth`}>
+  <section class="wrap hero">
+    <div>
+      <h1>Revitalizing Astronomical Azimuth Determination:<span>{subtitle}</span></h1>
+      <div class="actions">
+        <a class="button primary" href="#calculators">Run the Calculators <span aria-hidden="true">↓</span></a>
+        <a class="button secondary" href="#downloads">Download Python Apps</a>
+      </div>
+    </div>
+    <figure class="hero-figure">
+      <img src={`${base}figures/schema.png`} alt="Plan view of the total station, astronomical north, a celestial sight, and the terrestrial target, with their horizontal angles marked." width="902" height="656" />
+      <figcaption>Astronomical azimuth determination using a total station. From <a href={paper}>Barazzetti (2025)</a>.</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap block" aria-labelledby="about">
+    <div class="reading reading-wide">
+      <h2 id="about">About this project</h2>
+      <p>Several surveyors have asked me to share the code developed for this research, so I thought it was time to make it available directly online, alongside calculators you can run in your browser.</p>
+      <p>This also provided an opportunity to revisit the original implementation, improve some aspects of the software, and correct a few issues identified during the review. In particular, a revision of the lunar limb azimuth calculation revealed a geometrical approximation that affected the results obtained from Moon observations.</p>
+      <p>The revised implementation now accounts for the Moon's altitude when computing the azimuth of its lateral limbs. This correction also offers a possible explanation for part of the discrepancy reported in the original experimental results.</p>
+      <a class="text-action" href={`${base}lunar-limb-correction/`}>Read more about the Lunar Limb Correction <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <section id="calculators" class="wrap block">
+    <div class="section-heading"><h2>Azimuth Calculators</h2><p>Run the calculators directly in your browser.</p></div>
+    <div class="tool-cards">
+      {Object.entries(calculators).map(([id, info]) => (
+        <a class="tool-card" href={`${base}calculators/${id}/`}>
+          <h3>{info.title}</h3><p>{info.description}</p>
+          <span class="card-link">Open calculator <span aria-hidden="true">→</span></span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section id="research" class="wrap block">
+    <div class="reading reading-wide">
+      <h2>Abstract</h2>
+      <p>It is not widely recognized today that astronomical methods for azimuth determination continue to rank among the most accurate techniques for establishing orientation. However, their importance has diminished with the rise of GNSS techniques, which do not require clear skies and work in various weather conditions. Unlike GNSSs, astronomical methods rely on clear visibility and involve calculations based on spherical trigonometry.</p>
+      <p>This work aims to simplify these calculations by providing open-source Python scripts that automate the process. These scripts also simulate the achievable precision, allowing users to plan optimal observations in advance.</p>
+      <p>One of the aims of this work is to demonstrate that, in certain cases, the integration of ‘contemporary’ tools with techniques now regarded as ‘outdated’ can produce very accurate results. Beyond their purely historical significance, which has profoundly influenced modern surveying methods, the integration of astronomical measurements with modern computing codes allows surveyors to achieve azimuths with an accuracy of ±1–2 arcseconds.</p>
+      <p class="fine">© 2025 Luigi Barazzetti · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+      <a class="text-action" href={paper}>Read the Paper <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+
+  <section id="downloads" class="wrap block">
+    <div class="reading reading-wide"><h2>Python Applications</h2>
+      <p>Download the revised Stars, Planets and Moon applications for Python 3.12 with Tkinter. They use the same calculation engine as the online tools. The archive includes setup instructions and a worked example.</p>
+      <div class="actions"><a class="button primary" href={`${base}downloads/astronomical-azimuth-desktop.zip`} download>Download Python Applications <span aria-hidden="true">↓</span></a></div>
+    </div>
+  </section>
+
+  <section id="cite" class="wrap block citation-layout">
+    <div class="reading"><h2>How to Cite</h2><p>Cite the published paper when using the methodology or calculators. Record the software revision and calculation inputs for reproducibility.</p>
+    <p>Barazzetti, L. (2025). {title}. <em>Sensors</em>, 25(6), 1871. <a href={paper}>https://doi.org/10.3390/s25061871</a></p></div>
+    <div class="citation"><div class="citation-head"><strong>BibTeX</strong><button id="copy-citation" type="button" hidden>Copy BibTeX</button></div><pre id="bibtex"><code>{citation}</code></pre><p id="copy-status" role="status" class="fine"></p></div>
+  </section>
+</Shell>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('#copy-citation');
+  const bibtex = document.querySelector('#bibtex');
+  const notice = document.querySelector('#copy-status');
+  if (button && bibtex && notice && navigator.clipboard) {
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(bibtex.textContent.trim());
+        notice.textContent = 'BibTeX copied.';
+      } catch {
+        notice.textContent = 'Select and copy the BibTeX text above.';
+      }
+    });
+  }
+</script>
