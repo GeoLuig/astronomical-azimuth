@@ -119,6 +119,7 @@ fieldset .fine { margin-block: .4rem 0; }
 @media (max-width: 650px) {
   .wrap { width: calc(100% - 2rem); }
   .top-inner { align-items: flex-start; flex-direction: column; }
+  .brand { white-space: normal; }
   .nav-links a { font-size: .79rem; }
   .hero { grid-template-columns: 1fr; gap: 1.45rem; }
   .hero-figure { width: min(100%, 410px); }
