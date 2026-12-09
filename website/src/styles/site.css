@@ -114,7 +114,7 @@ fieldset .fine { margin-block: .4rem 0; }
 @media (max-width: 840px) {
   .wrap { width: calc(100% - 3rem); }
   .nav-links { gap: .25rem .9rem; }
-  .calc-layout { grid-template-columns: 1fr; }
+  .calc-layout { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 650px) {
   .wrap { width: calc(100% - 2rem); }

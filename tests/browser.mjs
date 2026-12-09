@@ -255,8 +255,11 @@ try {
   assert.equal(nasaRequests, 0, 'No calculator requests to NASA');
   assert.equal(vizierRequests, 0, 'No calculator requests to VizieR');
 
-  await page.setViewportSize({ width: 360, height: 800 });
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  for (const width of [320, 360]) {
+    await page.setViewportSize({ width, height: 800 });
+    const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    assert.ok(scrollWidth <= width, `Moon results overflow at ${width}px (page width ${scrollWidth}px)`);
+  }
   if (process.env.AZIMUTH_SCREENSHOTS) await page.screenshot({ path: `${root}test-results/moon-mobile.png`, fullPage: true });
   await page.locator('[name="lat-d"]').fill('90');
   await page.locator('[name="lat-s"]').fill('1');
