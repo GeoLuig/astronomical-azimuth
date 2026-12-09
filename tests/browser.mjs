@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
-import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -16,7 +16,9 @@ const site = `${origin}/astronomical-azimuth/`;
 const python = process.env.AZIMUTH_PYTHON ?? 'python';
 const caseArgs = ['-m', 'tests.cases'];
 if (process.env.AZIMUTH_INDEPENDENT_STARS === '1') caseArgs.push('--independent-stars');
-const cases = JSON.parse(execFileSync(python, caseArgs, { cwd: root, encoding: 'utf8' }));
+const cases = JSON.parse(process.env.AZIMUTH_CASE_BASELINE
+  ? (await readFile(process.env.AZIMUTH_CASE_BASELINE, 'utf8')).replace(/^\uFEFF/, '')
+  : execFileSync(python, caseArgs, { cwd: root, encoding: 'utf8' }));
 const preview = process.env.AZIMUTH_TEST_ORIGIN ? null : spawn(process.execPath, ['node_modules/astro/bin/astro.mjs', 'preview', '--host', '127.0.0.1', '--port', new URL(origin).port],
   { cwd: website, stdio: 'inherit', env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' } });
 
@@ -43,6 +45,8 @@ async function checkPages(context) {
   };
   for (const route of pages) {
     await visit(site + route);
+    assert.deepEqual(await inspection.locator('.brand').allTextContents(),
+      ['Astronomical Azimuth Determination', 'Astronomical Azimuth Determination']);
     for (const url of await inspection.locator('a[href], img[src]').evaluateAll((elements) =>
       elements.map((element) => element.href || element.src))) {
       if (new URL(url).origin === origin) links.add(url);
@@ -69,12 +73,14 @@ async function checkPages(context) {
     }
     if (route === 'lunar-limb-correction/') {
       assert.deepEqual(await inspection.locator('article h2').allTextContents(), [
-        'Original calculation', 'Revised calculation', 'Implications for the published results',
+        'Original calculation', 'Revised calculation', 'Potential implications for the published results',
       ]);
       assert.equal(await inspection.locator('article table').count(), 0);
-      assert.match(await inspection.locator('.plot figcaption').textContent(), /0° to 20° for a topocentric distance of 404,000 km/);
-      assert.match(await inspection.locator('.plot img').getAttribute('alt'), /12\.43 arcseconds at a mean altitude of 9\.53 degrees/);
-      assert.deepEqual(await inspection.locator('.case-values dd').allTextContents(), ['≈ +12.42″', '−28.4″', '≈ −16.0″']);
+      assert.match(await inspection.locator('.plot figcaption').textContent(), /between 0° and 20° and an assumed topocentric distance of 404,000 km/);
+      assert.deepEqual(await inspection.locator('.case-values dt').allTextContents(),
+        ['Estimated mean additional correction', 'Published lunar discrepancy', 'Illustrative adjusted discrepancy']);
+      assert.deepEqual(await inspection.locator('.case-values dd').allTextContents(), ['≈ +12.4″', '−28.4″', '≈ −16.0″']);
+      assert.equal(await inspection.locator('#sondrio > p').count(), 0);
       const equations = inspection.locator('.equation math');
       assert.equal(await equations.count(), 3);
       const notation = await equations.evaluateAll((elements) => elements.map((node) =>
@@ -198,6 +204,7 @@ try {
   assert.equal(await page.locator('.hero-figure figcaption a').count(), 1);
   assert.equal(await page.locator('.hero-figure figcaption a').getAttribute('href'), 'https://doi.org/10.3390/s25061871');
   assert.equal(await page.locator('#downloads').getByRole('link', { name: 'Scientific Validation' }).count(), 0);
+  assert.equal(await page.locator('#research h2').textContent(), 'Abstract of the Published Paper');
   assert.match(await page.locator('#research').innerText(), /It is not widely recognized today.*astronomical methods/);
   assert.match(await page.locator('#research').innerText(), /accuracy of ±1–2 arcseconds/);
   assert.equal(await page.locator('.hero').getByText(/Luigi Barazzetti|Politecnico|Department of/).count(), 0);
@@ -226,6 +233,11 @@ try {
     await page.locator('#calculate').click();
     await page.waitForFunction(() => !document.querySelector('#calculate').disabled, null, { timeout: 125000 });
     assert.match(await page.locator('#status').textContent(), /^Result for/);
+    assert.doesNotMatch(await page.locator('main').innerText(), /airless/i);
+    assert.equal(await page.locator('[data-angle="altitude"] th').textContent(), 'Altitude — without atmospheric refraction');
+    assert.equal(await page.locator('[data-angle="zenith"] th').textContent(), 'Zenith angle — without atmospheric refraction');
+    assert.deepEqual(await page.locator('#angle-rows tr').evaluateAll((rows) => rows.map((row) => row.dataset.angle)),
+      Object.keys(expected.angles));
     if (cold.some((entry) => entry.request === request)) {
       assert.equal(catalogueRequests, 0, 'Non-stellar calculations do not load Hipparcos');
       assert.equal(catalogueManifestRequests, 0, 'Non-stellar calculations do not fetch the Hipparcos version');
@@ -250,11 +262,16 @@ try {
       }
     }
     if (mode === 'moon') {
+      assert.equal(await page.locator('[data-angle="semidiameter"] th').textContent(), 'Apparent lunar semidiameter');
+      assert.equal(await page.locator('[data-angle="diameter"] th').textContent(), 'Lunar angular diameter');
       assert.ok(Math.abs(Number(await page.locator('#phase').getAttribute('data-phase')) - expected.phase) < 1e-8);
       assert.ok(Math.abs(Number(await page.locator('#phase').getAttribute('data-illumination')) - expected.illumination) < 1e-8);
       const actual = await page.locator('#limb-correction').getAttribute('data-arcsec');
       if (expected.additional_correction_arcsec === null) assert.equal(actual, null);
       else assert.ok(Math.abs(Number(actual) - expected.additional_correction_arcsec) < 1e-8);
+    } else {
+      assert.equal(await page.locator('[data-angle="refracted_altitude"] th').textContent(), 'Altitude — with atmospheric refraction');
+      assert.equal(await page.locator('[data-angle="refracted_zenith"] th').textContent(), 'Zenith angle — with atmospheric refraction');
     }
   }
   assert.equal(kernels, 1, 'Kernel downloaded once across calculations and page navigation');

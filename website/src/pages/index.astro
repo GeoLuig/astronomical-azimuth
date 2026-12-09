@@ -22,9 +22,9 @@ const subtitle = 'Integrating Modern Computing with Traditional Techniques';
   <section class="wrap block" aria-labelledby="about">
     <div class="reading reading-wide">
       <h2 id="about">About this project</h2>
-      <p>Several surveyors have asked me to share the code developed for this research, so I thought it was time to make it available directly online, alongside calculators you can run in your browser.</p>
-      <p>This also provided an opportunity to revisit the original implementation, improve some aspects of the software, and correct a few issues identified during the review. In particular, a revision of the lunar limb azimuth calculation revealed a geometrical approximation that affected the results obtained from Moon observations.</p>
-      <p>The revised implementation now accounts for the Moon's altitude when computing the azimuth of its lateral limbs. This correction also offers a possible explanation for part of the discrepancy reported in the original experimental results.</p>
+      <p>Several surveyors have asked me about the code developed for this research. Although the Python applications were already available, I wanted to make them more easily accessible through a dedicated website, alongside astronomical azimuth calculators that can be used directly in the browser.</p>
+      <p>This also provided an opportunity to revisit the original implementation, improve some aspects of the software, and address issues identified during the review. In particular, the lunar limb azimuth calculation was revised to account for the Moon's altitude, rather than using its apparent semidiameter directly as an azimuth offset.</p>
+      <p>This refinement may also help explain part of the discrepancy reported for the Moon observations in the original experimental results.</p>
       <a class="text-action" href={`${base}lunar-limb-correction/`}>Read more about the Lunar Limb Correction <span aria-hidden="true">→</span></a>
     </div>
   </section>
@@ -43,7 +43,8 @@ const subtitle = 'Integrating Modern Computing with Traditional Techniques';
 
   <section id="research" class="wrap block">
     <div class="reading reading-wide">
-      <h2>Abstract</h2>
+      <h2>Abstract of the Published Paper</h2>
+      <p>The following abstract is reproduced from the original paper published in <em>Sensors</em> in 2025. It describes the research and software as originally published; the online calculators and subsequent revisions are presented separately on this website.</p>
       <p>It is not widely recognized today that astronomical methods for azimuth determination continue to rank among the most accurate techniques for establishing orientation. However, their importance has diminished with the rise of GNSS techniques, which do not require clear skies and work in various weather conditions. Unlike GNSSs, astronomical methods rely on clear visibility and involve calculations based on spherical trigonometry.</p>
       <p>This work aims to simplify these calculations by providing open-source Python scripts that automate the process. These scripts also simulate the achievable precision, allowing users to plan optimal observations in advance.</p>
       <p>One of the aims of this work is to demonstrate that, in certain cases, the integration of ‘contemporary’ tools with techniques now regarded as ‘outdated’ can produce very accurate results. Beyond their purely historical significance, which has profoundly influenced modern surveying methods, the integration of astronomical measurements with modern computing codes allows surveyors to achieve azimuths with an accuracy of ±1–2 arcseconds.</p>
@@ -54,13 +55,13 @@ const subtitle = 'Integrating Modern Computing with Traditional Techniques';
 
   <section id="downloads" class="wrap block">
     <div class="reading reading-wide"><h2>Python Applications</h2>
-      <p>Download the revised Stars, Planets and Moon applications for Python 3.12 with Tkinter. They use the same calculation engine as the online tools. The archive includes setup instructions and a worked example.</p>
+      <p>Download the revised Stars, Planets, and Moon desktop applications, developed in Python 3.12 with Tkinter. They implement the same astronomical calculations as the online tools, including the updated lunar limb correction. The downloadable archive also includes installation and usage instructions.</p>
       <div class="actions"><a class="button primary" href={`${base}downloads/astronomical-azimuth-desktop.zip`} download>Download Python Applications <span aria-hidden="true">↓</span></a></div>
     </div>
   </section>
 
   <section id="cite" class="wrap block citation-layout">
-    <div class="reading"><h2>How to Cite</h2><p>Cite the published paper when using the methodology or calculators. Record the software revision and calculation inputs for reproducibility.</p>
+    <div class="reading"><h2>How to Cite</h2><p>Please cite the original paper when using the astronomical azimuth determination methods or the associated software. For reproducibility, also record the software version and the input parameters used in your calculations.</p>
     <p>Barazzetti, L. (2025). {title}. <em>Sensors</em>, 25(6), 1871. <a href={paper}>https://doi.org/10.3390/s25061871</a></p></div>
     <div class="citation"><div class="citation-head"><strong>BibTeX</strong><button id="copy-citation" type="button" hidden>Copy BibTeX</button></div><pre id="bibtex"><code>{citation}</code></pre><p id="copy-status" role="status" class="fine"></p></div>
   </section>

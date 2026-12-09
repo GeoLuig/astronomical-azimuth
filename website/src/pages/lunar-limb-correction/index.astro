@@ -18,7 +18,7 @@ const signedArcseconds = (value: number, precision: number) =>
 
     <section class="reading" aria-labelledby="original">
       <h2 id="original">Original calculation</h2>
-      <p>The original calculator used the Moon’s angular semidiameter <math><mi>ρ</mi></math> as the azimuth offset on either side of the lunar center azimuth <math><msub><mi>A</mi><mi>c</mi></msub></math>.</p>
+      <p>The original calculator used the Moon’s apparent semidiameter, computed from the topocentric observer–Moon distance, as a direct azimuth offset on either side of the lunar center.</p>
       <div class="equation">
         <math display="block" aria-label="Limb azimuth equals center azimuth plus or minus rho">
           <msub><mi>A</mi><mtext>limb</mtext></msub><mo>=</mo><msub><mi>A</mi><mi>c</mi></msub><mo>±</mo><mi>ρ</mi>
@@ -28,7 +28,7 @@ const signedArcseconds = (value: number, precision: number) =>
 
     <section class="reading" aria-labelledby="geometry">
       <h2 id="geometry">Revised calculation</h2>
-      <p>As the Moon rises, the same angular semidiameter spans a greater azimuth interval. The revised calculator uses the center altitude <math><mi>h</mi></math> to compute the azimuthal correction <math><mrow><mi>Δ</mi><mi>A</mi></mrow></math>.</p>
+      <p>As the lunar altitude increases, the angular semidiameter corresponds to a progressively larger azimuthal offset. The revised calculator accounts for this geometric effect using the lunar center altitude <math><mi>h</mi></math> to determine the azimuthal correction <math><mrow><mi>Δ</mi><mi>A</mi></mrow></math>.</p>
       <div class="equation">
         <math display="block" aria-label="Limb azimuth equals center azimuth plus or minus delta A">
           <msub><mi>A</mi><mtext>limb</mtext></msub><mo>=</mo><msub><mi>A</mi><mi>c</mi></msub><mo>±</mo><mi>Δ</mi><mi>A</mi>
@@ -38,21 +38,21 @@ const signedArcseconds = (value: number, precision: number) =>
           <mfrac><mrow><mi>sin</mi><mo>&#x2061;</mo><mi>ρ</mi></mrow><mrow><mi>cos</mi><mo>&#x2061;</mo><mi>h</mi></mrow></mfrac>
         </math>
       </div>
-      <p>The formula gives the minimum and maximum azimuths where a vertical crosshair is tangent to the corresponding edge of a circular, airless lunar disk. The tangent may fall on an unilluminated edge. The two extrema become undefined when the disk reaches the zenith or nadir.</p>
+      <p>The formula determines the minimum and maximum azimuths of a circular lunar disk, corresponding to the positions where a vertical crosshair is tangent to its lateral edges. Atmospheric refraction is neglected, and the geometric tangent points do not necessarily lie on the illuminated portion of the disk. The azimuthal limits cease to be well defined when the disk includes the zenith or nadir.</p>
       <figure class="plot">
         <div class="plot-viewport" tabindex="0" role="region" aria-label="Additional lunar limb correction chart">
-          <img src={`${base}figures/lunar-limb-offset.png`} alt="The additional correction per limb rises from near zero at the horizon to about 57 arcseconds at 20 degrees. The Sondrio estimate is 12.43 arcseconds at a mean altitude of 9.53 degrees." width="1280" height="704" loading="lazy" />
+          <img src={`${base}figures/lunar-limb-offset.png`} alt="The additional correction per limb rises from near zero at the horizon to about 57 arcseconds at 20 degrees. A point marks the Sondrio mean at 9.53 degrees." width="1280" height="704" loading="lazy" />
         </div>
-        <figcaption>Additional azimuth correction per lunar limb relative to the original semidiameter approximation, shown from 0° to 20° for a topocentric distance of 404,000 km. The curve subtracts the original <code>atan(R/d)</code> semidiameter from the spherical azimuth offset. The exact spherical semidiameter <code>asin(R/d)</code> adds about 0.008″ to this comparison. The Sondrio marker is a conditional mean for the reconstructed times on 9 August 2024. <a href={`${base}figures/lunar-limb-offset.png`}>Full-size chart</a>.</figcaption>
+        <figcaption>Additional azimuth correction per lunar limb relative to the original semidiameter approximation, shown for lunar altitudes between 0° and 20° and an assumed topocentric distance of 404,000 km. The marker indicates the estimated mean correction for the Sondrio observations of 9 August 2024, based on reconstructed observation times. <a href={`${base}figures/lunar-limb-offset.png`}>Full-size chart</a>.</figcaption>
       </figure>
     </section>
 
     <section class="reading" id="sondrio" aria-labelledby="implications">
-      <h2 id="implications">Implications for the published results</h2>
+      <h2 id="implications">Potential implications for the published results</h2>
       <dl class="case-values">
-        <div><dt>Estimated mean additional correction</dt><dd>≈ {signedArcseconds(mean, 2)}</dd></div>
+        <div><dt>Estimated mean additional correction</dt><dd>≈ {signedArcseconds(mean, 1)}</dd></div>
         <div><dt>Published lunar discrepancy</dt><dd>{signedArcseconds(published, 1)}</dd></div>
-        <div><dt>Estimated revised discrepancy</dt><dd>≈ {signedArcseconds(revised, 1)}</dd></div>
+        <div><dt>Illustrative adjusted discrepancy</dt><dd>≈ {signedArcseconds(revised, 1)}</dd></div>
       </dl>
       <a class="text-action" href={`${base}calculators/moon/`}>Open the Moon Calculator <span aria-hidden="true">→</span></a>
     </section>

@@ -67,8 +67,6 @@ def main():
     fig, axis = plt.subplots(figsize=(8, 4.4), dpi=160, layout='constrained')
     axis.plot(altitude, additional, color='#17557a', linewidth=2.2)
     axis.scatter(*marker, color='#17557a', edgecolor='white', s=32, zorder=3)
-    axis.annotate('Sondrio, 9 August 2024', marker, xytext=(12, -6),
-                  textcoords='offset points', va='top', color='#344451', fontsize=9)
     axis.set(xlabel='Lunar center altitude (degrees)',
              ylabel='Additional azimuth correction per limb (arcsec)',
              xlim=(0, 20), ylim=(0, 60))

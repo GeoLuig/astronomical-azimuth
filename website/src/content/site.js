@@ -4,7 +4,7 @@ export const repository = 'https://github.com/GeoLuig/astronomical-azimuth';
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
 export const calculators = {
-  stars: { title: 'Stars', description: 'Compute azimuth and altitude by Hipparcos catalogue number.' },
-  planets: { title: 'Planets', description: 'Compute horizontal coordinates for Venus, Mars, Jupiter or Saturn.' },
-  moon: { title: 'Moon', description: 'Estimate lunar center and limb azimuths, angular diameter and phase.' },
+  stars: { title: 'Stars', description: 'Compute the horizontal coordinates of stars selected by their Hipparcos catalogue number.' },
+  planets: { title: 'Planets', description: 'Compute the horizontal coordinates of Venus, Mars, Jupiter and Saturn.' },
+  moon: { title: 'Moon', description: 'Compute the lunar center and limb azimuths, angular diameter and illuminated fraction.' },
 };

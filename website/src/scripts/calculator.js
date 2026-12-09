@@ -7,9 +7,12 @@ const phase = document.querySelector('#phase');
 const correction = document.querySelector('#limb-correction');
 const warnings = document.querySelector('#warnings');
 const labels = {
-  azimuth: 'Azimuth from north', altitude: 'Airless altitude', zenith: 'Airless zenith angle',
-  refracted_altitude: 'Refracted altitude', refracted_zenith: 'Refracted zenith angle',
-  semidiameter: 'Apparent semidiameter (airless sphere)', diameter: 'Diameter for selected model',
+  azimuth: 'Azimuth from north',
+  altitude: 'Altitude — without atmospheric refraction',
+  zenith: 'Zenith angle — without atmospheric refraction',
+  refracted_altitude: 'Altitude — with atmospheric refraction',
+  refracted_zenith: 'Zenith angle — with atmospheric refraction',
+  semidiameter: 'Apparent lunar semidiameter', diameter: 'Lunar angular diameter',
   lower_limb: 'Minimum-azimuth limb (− offset)', higher_limb: 'Maximum-azimuth limb (+ offset)',
 };
 
@@ -72,7 +75,9 @@ function render(result) {
   }
   warnings.replaceChildren(...result.warnings.map((message) => {
     const item = document.createElement('li');
-    item.textContent = message;
+    item.textContent = message === 'The airless centre is below the horizontal plane.'
+      ? 'The center is below the horizontal plane before accounting for atmospheric refraction.'
+      : message;
     return item;
   }));
   warnings.hidden = result.warnings.length === 0;

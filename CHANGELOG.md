@@ -1,5 +1,11 @@
 # Changelog
 
+## Website editorial update
+
+- Updated the navigation brand, homepage copy, calculator terminology and credits.
+- Kept the Sondrio point on the chart and moved the rounded 12.4″ estimate to the numerical summary.
+- Preserved the approved desktop ZIP byte-for-byte across builds.
+
 ## Initial public release
 
 - Added the approved MIT license for the original code and included it in the desktop ZIP.
