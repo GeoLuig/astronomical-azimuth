@@ -54,7 +54,7 @@ const description = moon
           <label class="field">Limb model<select name="model"><option value="projected">Projected spherical disc</option><option value="legacy">Legacy azimuth offset</option></select></label>
           <p class="fine">Limb azimuths are calculated for the full circular lunar disk, neglecting atmospheric refraction. The geometric limb positions do not necessarily correspond to the illuminated edge. <a href={`${base}lunar-limb-correction/`}>Lunar Limb Correction</a></p>
         </> : <>
-          <label class="field">Select a planet<select name="target"><option>Venus</option><option>Mars</option><option>Jupiter</option><option selected>Saturn</option><option value="Moon">Moon (center)</option></select></label>
+          <label class="field">Select a planet<select name="target"><option>Venus</option><option>Mars</option><option>Jupiter</option><option selected>Saturn</option></select></label>
           <p class="fine">For Jupiter and Saturn, DE421 provides the positions of their system barycenters rather than their planetary centers.</p>
         </>
         }
