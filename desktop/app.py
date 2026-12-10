@@ -13,7 +13,8 @@ from engine.azimuth import Engine, PLANETS
 TITLE = {'stars': 'Stars', 'planets': 'Planets', 'moon': 'Moon'}
 LABELS = {'azimuth': 'Azimuth', 'altitude': 'Airless altitude', 'zenith': 'Airless zenith angle',
           'refracted_altitude': 'Refracted altitude', 'refracted_zenith': 'Refracted zenith angle',
-          'semidiameter': 'Apparent semidiameter (airless sphere)', 'diameter': 'Diameter for selected model',
+          'semidiameter': 'Apparent lunar semidiameter', 'diameter': 'Lunar angular diameter',
+          'azimuthal_semidiameter': 'Lunar azimuthal semidiameter',
           'lower_limb': 'Minimum-azimuth limb (− offset)', 'higher_limb': 'Maximum-azimuth limb (+ offset)'}
 
 
@@ -33,7 +34,8 @@ class Calculator(ttk.Frame):
         self.utc = self.field(4, 'UTC (YYYY-MM-DDTHH:MM:SS)', '2024-08-15T21:00:00')
         if mode == 'moon':
             self.elevation = self.field(5, 'Ellipsoidal height (m)', '0')
-            self.model = self.field(6, 'Limb model', 'projected', ('projected', 'legacy'))
+            ttk.Label(self, text='Spherical lunar limbs, without atmospheric refraction.').grid(
+                row=6, columnspan=2, sticky='w')
         else:
             self.target = (self.field(5, 'Hipparcos number', '11767') if mode == 'stars' else
                            self.field(5, 'Target', 'Saturn', tuple(PLANETS)))
@@ -67,7 +69,7 @@ class Calculator(ttk.Frame):
         request = {'mode': self.mode, 'utc': self.utc.get(),
                    'latitude': [x.get() for x in self.latitude], 'longitude': [x.get() for x in self.longitude]}
         if self.mode == 'moon':
-            request.update(model=self.model.get(), elevation=self.elevation.get())
+            request['elevation'] = self.elevation.get()
         else:
             request.update(target=self.target.get(), temperature=self.temperature.get(), pressure=self.pressure.get())
         try:
@@ -85,9 +87,7 @@ class Calculator(ttk.Frame):
             label = 'Lunar center azimuth' if self.mode == 'moon' and key == 'azimuth' else LABELS[key]
             lines.append(f'{label}  {value}')
         if self.mode == 'moon':
-            correction = result['additional_correction_arcsec']
-            text = 'Undefined' if correction is None else f'{correction:.3f} arcsec per limb'
-            lines.append(f'Additional correction (spherical offset minus legacy)  {text}')
+            lines.append(f"Topocentric distance  {result['distance_km']:.3f} km")
             lines.append(f"Geocentric phase  {result['phase_direction']} ({result['phase']:.2f}°), "
                          f"{result['illumination']:.2f}% illuminated")
         self.output.set('\n'.join(lines + result['warnings']))

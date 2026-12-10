@@ -106,7 +106,7 @@ fieldset .fine { margin-block: .4rem 0; }
 .result-panel th, .result-panel td { border-bottom: 1px solid var(--line); padding: .37rem .23rem; text-align: left; }
 .result-panel td { white-space: nowrap; }
 #status { background: #fff; border: 1px solid var(--line); padding: .58rem; border-radius: 4px; font-size: .87rem; }
-#phase, #limb-correction, .warning { margin-block: .83rem 0; font-size: .86rem; }
+#phase, #lunar-distance, .warning { margin-block: .83rem 0; font-size: .86rem; }
 .warning { padding: .4rem .55rem .4rem 1.65rem; border: 1px solid var(--line); color: var(--muted); border-radius: 4px; }
 .calc-reference { margin: 1.2rem .15rem; color: var(--muted); font-size: .89rem; }
 .calc-reference h2 { font-size: 1.32rem; margin-bottom: .45rem; color: var(--ink); }

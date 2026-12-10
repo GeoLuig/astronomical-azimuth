@@ -31,8 +31,8 @@ To inspect the production output, run `npm --prefix website run build` and `npm 
 ## Use the calculators
 
 - **Stars:** choose a suggested star or a numeric HIP identifier. Try HIP 11767 (Polaris), 46° N, 9° E, 15 August 2024 at 21:00:00 UTC. At zero ellipsoidal height, the airless altitude is about 45.71° and the azimuth about 0.81°.
-- **Planets:** choose Venus, Mars, Jupiter, Saturn or the Moon’s centre. The Jupiter and Saturn options use system barycentres. Try Saturn at the same time and site, with an azimuth of about 116.44°.
-- **Moon:** use the same site and time to get a center azimuth of about 195.13°. The results include both limb azimuths, the airless apparent semidiameter, and the difference between projected and legacy offsets per limb. The legacy option remains available. Read the lunar correction page before applying the values to instrument observations.
+- **Planets:** choose Venus, Mars, Jupiter or Saturn. The Jupiter and Saturn options use system barycentres. Try Saturn at the same time and site, with an azimuth of about 116.44°.
+- **Moon:** use the same site and time to get a center azimuth of about 195.13°. The results include the topocentric distance, apparent angular semidiameter and azimuthal semidiameter, as well as both limb azimuths. The spherical projection is the single model used for the limbs. Read the lunar correction page before applying the values to instrument observations.
 
 Enter unsigned geodetic DMS plus hemisphere and UTC date and time. Moon accepts WGS84 ellipsoidal height in both the online and desktop calculators. Stars and Planets use a height of 0 m and accept temperature and pressure. With 0 hPa, the two altitude rows coincide. The engine uses the ellipsoid normal as vertical. [Desktop installation](desktop/README.md).
 
@@ -53,6 +53,8 @@ The optional independent stellar check requires `astropy==7.2.0`. Install it in 
 Run `python -m tests.original_audit` to reproduce input defects from the private original ZIP. The saved JPL Horizons fixtures can be refreshed with `python tests/horizons.py`. The five Sondrio samples reproduce the projection and code-to-code corrections. The recovered notes support a reconstructed stopwatch start at 21:06:00 CEST. The twelve-observation mean remains conditional and the full surveying reduction still needs validation.
 
 The [complete scientific audit](docs/COMPLETE_SCIENTIFIC_AUDIT.md), [code review](docs/CODE_REVIEW.md) and [validation matrix](docs/SCIENTIFIC_VALIDATION_MATRIX.md) record findings, tests and open limits. To regenerate the chart of additional offset per limb, use `python -m docs.plot_lunar_limb` with optional Matplotlib installed. The website build uses the generated chart without an additional dependency.
+
+The [consolidation validation](docs/CONSOLIDATION_VALIDATION.md) documents how to reproduce the 112-case comparison with the historical software, the synchronized baseline, the desktop ZIP and the browser.
 
 ## Source and release status
 

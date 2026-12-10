@@ -6,7 +6,7 @@ import unittest
 
 from skyfield.api import Topos, iers2010, wgs84
 
-from engine.azimuth import MOON_RADIUS_KM, dms_coordinate, lunar_offsets, moon_limbs
+from engine.azimuth import MOON_RADIUS_KM, dms_coordinate, limb_azimuths, lunar_offsets
 from tests.cases import ENGINE, HORIZONS, horizon_observation
 from tests.test_engine import residual
 
@@ -51,24 +51,24 @@ class LunarAuditTests(unittest.TestCase):
         self.assertAlmostEqual(residual(alt_current.degrees, alt_legacy.degrees), -0.000217886, places=7)
 
     def test_cartesian_tangency_and_north_wrap(self):
-        for altitude, distance in ((0, 384400), (5, 405000), (60, 384400), (85, 363300), (-70, 384400)):
-            with self.subTest(altitude=altitude, distance=distance):
-                _, lower, higher = moon_limbs(359.99, altitude, distance, 'projected')
-                independent = azimuth_by_disk_search(altitude, distance)
-                self.assertAlmostEqual(independent, (higher - 359.99) % 360, places=10)
-                self.assertAlmostEqual(independent, (359.99 - lower) % 360, places=10)
+        for distance in (356500, 384400, 406700):
+            for altitude in (0, 5, 10, 20, 30, 45, 60, 75, 85, 89.7, -70, -89.7):
+                with self.subTest(altitude=altitude, distance=distance):
+                    _, offset = lunar_offsets(altitude, distance)
+                    lower, higher = limb_azimuths(359.99, offset)
+                    independent = azimuth_by_disk_search(altitude, distance)
+                    self.assertAlmostEqual(independent, (higher - 359.99) % 360, places=10)
+                    self.assertAlmostEqual(independent, (359.99 - lower) % 360, places=10)
 
     def test_pole_contact_and_horizon(self):
         distance = 384400
-        radius, legacy, projected = lunar_offsets(0, distance)
+        radius, projected = lunar_offsets(0, distance)
         self.assertAlmostEqual(radius, projected, places=14)
-        self.assertAlmostEqual(legacy, degrees(atan(MOON_RADIUS_KM / distance)), places=14)
-        self.assertGreater(radius, legacy)
         for pole in (-1, 1):
-            self.assertIsNone(lunar_offsets(pole * (90 - radius), distance)[2])
-            self.assertIsNotNone(lunar_offsets(pole * (90 - radius - 1e-8), distance)[2])
-        for angle in (-90, 90):
-            self.assertEqual(moon_limbs(20, angle, distance, 'legacy')[0], 2 * legacy)
+            self.assertIsNone(lunar_offsets(pole * (90 - radius), distance)[1])
+            self.assertIsNotNone(lunar_offsets(pole * (90 - radius - 1e-8), distance)[1])
+            self.assertIsNone(lunar_offsets(pole * (90 - radius + 1e-8), distance)[1])
+            self.assertIsNone(lunar_offsets(pole * 90, distance)[1])
 
     def test_sondrio_five_epochs_and_legacy_comparison(self):
         for row in SONDRIO['samples']:
@@ -78,17 +78,16 @@ class LunarAuditTests(unittest.TestCase):
                 request = {'mode': 'moon', 'latitude': SONDRIO['latitude'], 'longitude': SONDRIO['longitude'],
                            'utc': utc, 'elevation': SONDRIO['height_m']}
                 result = ENGINE.calculate(request)
-                legacy = ENGINE.calculate({**request, 'model': 'legacy'})
-                self.assertAlmostEqual(result['additional_correction_arcsec'], row['legacy_delta_arcsec'], places=5)
-                self.assertEqual(legacy['additional_correction_arcsec'], result['additional_correction_arcsec'])
                 angles = result['angles']
+                original_radius = degrees(atan(MOON_RADIUS_KM / result['distance_km']))
+                offset = angles['azimuthal_semidiameter']['degrees']
+                self.assertAlmostEqual((offset - original_radius) * 3600, row['legacy_delta_arcsec'], places=5)
                 self.assertAlmostEqual(angles['semidiameter']['degrees'] * 2, angles['diameter']['degrees'])
                 geometric_delta = residual(angles['higher_limb']['degrees'], angles['azimuth']['degrees'])
                 geometric_delta -= angles['semidiameter']['degrees'] * 3600
                 self.assertAlmostEqual(geometric_delta, row['reported_arcsec'], delta=0.001)
-                self.assertAlmostEqual(
-                    residual(angles['higher_limb']['degrees'], legacy['angles']['higher_limb']['degrees']),
-                    result['additional_correction_arcsec'], places=8)
+                self.assertAlmostEqual(residual(angles['higher_limb']['degrees'], angles['azimuth']['degrees']),
+                                       offset * 3600, places=8)
 
     def test_horizons_lunar_size(self):
         for case in HORIZONS:

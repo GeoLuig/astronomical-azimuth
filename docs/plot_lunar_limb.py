@@ -4,13 +4,14 @@ import argparse
 import csv
 import json
 from datetime import datetime, timedelta
+from math import atan, degrees
 from pathlib import Path
 from statistics import mean
 
 import matplotlib.pyplot as plt
 from skyfield.api import wgs84
 
-from engine.azimuth import Engine, dms_coordinate, lunar_offsets
+from engine.azimuth import Engine, MOON_RADIUS_KM, dms_coordinate, lunar_offsets
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,9 +43,9 @@ def reconstruct_marker(case, timing_csv):
         t = engine.timescale.utc(instant.year, instant.month, instant.day, instant.hour,
                                  instant.minute, instant.second + instant.microsecond / 1e6)
         altitude, _, distance = observer.at(t).observe(ephemeris['moon']).apparent().altaz()
-        _, legacy, projected = lunar_offsets(altitude.degrees, distance.km)
+        _, projected = lunar_offsets(altitude.degrees, distance.km)
         altitudes.append(altitude.degrees)
-        corrections.append(3600 * (projected - legacy))
+        corrections.append(3600 * (projected - degrees(atan(MOON_RADIUS_KM / distance.km))))
     return mean(altitudes), mean(corrections)
 
 
@@ -63,7 +64,8 @@ def main():
 
     altitude = [sample / 10 for sample in range(201)]
     offsets = [lunar_offsets(angle, REFERENCE_DISTANCE_KM) for angle in altitude]
-    additional = [3600 * (projected - legacy) for _, legacy, projected in offsets]
+    original = degrees(atan(MOON_RADIUS_KM / REFERENCE_DISTANCE_KM))
+    additional = [3600 * (projected - original) for _, projected in offsets]
     fig, axis = plt.subplots(figsize=(8, 4.4), dpi=160, layout='constrained')
     axis.plot(altitude, additional, color='#17557a', linewidth=2.2)
     axis.scatter(*marker, color='#17557a', edgecolor='white', s=32, zorder=3)

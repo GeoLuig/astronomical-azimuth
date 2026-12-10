@@ -7,7 +7,7 @@ See docs/SCIENTIFIC_VALIDATION.md for revisions to the original applications.
 from datetime import datetime
 from functools import cached_property, lru_cache
 import gzip
-from math import asin, atan, cos, copysign, degrees, isfinite, radians
+from math import asin, cos, copysign, degrees, isfinite, radians
 from pathlib import Path
 import re
 
@@ -15,7 +15,7 @@ from skyfield import almanac
 from skyfield.api import Star, load, load_file, wgs84
 
 PLANETS = {'Venus': 'venus', 'Mars': 'mars', 'Jupiter': 'jupiter barycenter',
-           'Saturn': 'saturn barycenter', 'Moon': 'moon'}
+           'Saturn': 'saturn barycenter'}
 MOON_RADIUS_KM = 1738.1
 UTC_FORMAT = re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(?::[0-9]{2}(?:\.[0-9]{1,6})?)?')
 
@@ -73,26 +73,18 @@ def angle_formats(angle, *, circular=False):
 
 
 def lunar_offsets(altitude, distance):
-    """Return the spherical radius, legacy radius and projected offset in degrees."""
+    """Return the angular and azimuthal semidiameters in degrees."""
     ratio = MOON_RADIUS_KM / distance
     radius = degrees(asin(ratio))
-    legacy = degrees(atan(ratio))
     if abs(altitude) >= 90 - radius:
-        return radius, legacy, None
-    return radius, legacy, degrees(asin(min(1.0, ratio / cos(radians(altitude)))))
+        return radius, None
+    return radius, degrees(asin(min(1.0, ratio / cos(radians(altitude)))))
 
 
 def limb_azimuths(azimuth, offset):
     if offset is None:
         return None, None
     return (azimuth - offset) % 360, (azimuth + offset) % 360
-
-
-def moon_limbs(azimuth, altitude, distance, model):
-    radius, legacy, offset = lunar_offsets(altitude, distance)
-    if model == 'legacy':
-        radius = offset = legacy
-    return (2 * radius, *limb_azimuths(azimuth, offset))
 
 
 class Engine:
@@ -134,17 +126,15 @@ class Engine:
             target = Star(ra_hours=ra / 15, dec_degrees=dec, parallax_mas=parallax,
                           ra_mas_per_year=pm_ra, dec_mas_per_year=pm_dec,
                           epoch=1721045.0 + 1991.25 * 365.25)
+        elif mode == 'moon':
+            target = self.ephemeris['moon']
         else:
-            key = 'Moon' if mode == 'moon' else request.get('target')
+            key = request.get('target')
             if key not in PLANETS:
                 raise ValueError('Select a solar-system target.')
             target = self.ephemeris[PLANETS[key]]
 
-        if mode == 'moon':
-            model = request.get('model', 'projected')
-            if model not in ('projected', 'legacy'):
-                raise ValueError('Choose a lunar limb model.')
-        else:
+        if mode != 'moon':
             temperature = finite(request.get('temperature', 20), 'Temperature')
             pressure = finite(request.get('pressure', 1010), 'Pressure')
             if not -100 <= temperature <= 100 or not 0 <= pressure <= 1200:
@@ -173,21 +163,19 @@ class Engine:
                              'altitude': angle_formats(altitude), 'zenith': angle_formats(90 - altitude)},
                   'warnings': warnings}
         if mode == 'moon':
-            radius, legacy, projected = lunar_offsets(altitude, float(distance.km))
-            selected_radius, selected_offset = (legacy, legacy) if model == 'legacy' else (radius, projected)
-            lower, higher = limb_azimuths(azimuth, selected_offset)
-            result['angles'].update(semidiameter=angle_formats(radius), diameter=angle_formats(2 * selected_radius),
+            distance_km = float(distance.km)
+            radius, projected = lunar_offsets(altitude, distance_km)
+            lower, higher = limb_azimuths(azimuth, projected)
+            result['angles'].update(semidiameter=angle_formats(radius), diameter=angle_formats(2 * radius),
+                                    azimuthal_semidiameter=angle_formats(projected) if projected is not None else None,
                                     lower_limb=angle_formats(lower, circular=True) if azimuth_defined and lower is not None else None,
                                     higher_limb=angle_formats(higher, circular=True) if azimuth_defined and higher is not None else None)
             if projected is None:
                 warnings.append('The lunar disc reaches the zenith or nadir. The spherical azimuth extrema are undefined.')
-                if model == 'legacy' and azimuth_defined:
-                    warnings.append('The legacy results are offsets from the centre for comparison only.')
-            correction = None if projected is None else (projected - legacy) * 3600
             phase = float(almanac.moon_phase(self.ephemeris, t).degrees)
             result.update(illumination=float(almanac.fraction_illuminated(self.ephemeris, 'moon', t)) * 100,
-                          phase=phase, phase_direction='Waxing' if phase < 180 else 'Waning', model=model,
-                          additional_correction_arcsec=correction)
+                          phase=phase, phase_direction='Waxing' if phase < 180 else 'Waning',
+                          distance_km=distance_km)
         else:
             corrected, _, _ = apparent.altaz(temperature_C=temperature, pressure_mbar=pressure)
             result['angles'].update(refracted_altitude=angle_formats(float(corrected.degrees)),

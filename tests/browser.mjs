@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -126,13 +126,16 @@ async function fill(page, request) {
   assert.equal(await field('elevation').count(), request.mode === 'moon' ? 1 : 0);
   if (request.mode === 'moon') {
     await field('elevation').fill(String(request.elevation));
-    await field('model').selectOption(request.model ?? 'projected');
+    assert.equal(await field('model').count(), 0);
   }
   else {
     if (request.mode === 'stars') {
-      await field('star').selectOption('custom');
-      await field('hip').fill(request.target);
-    } else await field('target').selectOption(request.target);
+      await field('star').selectOption(request.use_preset ? request.target : 'custom');
+      if (!request.use_preset) await field('hip').fill(request.target);
+    } else {
+      assert.deepEqual(await field('target').locator('option').allTextContents(), ['Venus', 'Mars', 'Jupiter', 'Saturn']);
+      await field('target').selectOption(request.target);
+    }
     await field('temperature').fill(String(request.temperature));
     await field('pressure').fill(String(request.pressure));
   }
@@ -148,6 +151,7 @@ let catalogueRequests = 0;
 let catalogueManifestRequests = 0;
 let nasaRequests = 0;
 let vizierRequests = 0;
+const observationsRecorded = [];
 const pageErrors = [];
 
 async function openProfile() {
@@ -219,7 +223,7 @@ try {
   const cold = ['planets', 'moon'].map((mode) => cases.find(({ request }) => request.mode === mode));
   const observations = [...cold, ...cases.filter((entry) => !cold.includes(entry))];
   let mode;
-  for (const { request, expected, reference } of observations) {
+  for (const { id, request, expected, reference } of observations) {
     if (request.mode !== mode) {
       await page.goto(`${site}calculators/${request.mode}/`);
       if (request.mode === 'stars') {
@@ -232,7 +236,8 @@ try {
     await fill(page, request);
     await page.locator('#calculate').click();
     await page.waitForFunction(() => !document.querySelector('#calculate').disabled, null, { timeout: 125000 });
-    assert.match(await page.locator('#status').textContent(), /^Result for/);
+    const utc = `${await page.locator('[name="date"]').inputValue()} ${await page.locator('[name="time"]').inputValue()}`;
+    assert.equal(await page.locator('#status').textContent(), `Result for ${utc} UTC.`);
     assert.doesNotMatch(await page.locator('main').innerText(), /airless/i);
     assert.equal(await page.locator('[data-angle="altitude"] th').textContent(), 'Altitude — without atmospheric refraction');
     assert.equal(await page.locator('[data-angle="zenith"] th').textContent(), 'Zenith angle — without atmospheric refraction');
@@ -266,12 +271,29 @@ try {
       assert.equal(await page.locator('[data-angle="diameter"] th').textContent(), 'Lunar angular diameter');
       assert.ok(Math.abs(Number(await page.locator('#phase').getAttribute('data-phase')) - expected.phase) < 1e-8);
       assert.ok(Math.abs(Number(await page.locator('#phase').getAttribute('data-illumination')) - expected.illumination) < 1e-8);
-      const actual = await page.locator('#limb-correction').getAttribute('data-arcsec');
-      if (expected.additional_correction_arcsec === null) assert.equal(actual, null);
-      else assert.ok(Math.abs(Number(actual) - expected.additional_correction_arcsec) < 1e-8);
+      const actual = Number(await page.locator('#lunar-distance').getAttribute('data-km'));
+      assert.ok(Math.abs(actual - expected.distance_km) < 1e-6);
+      assert.equal(await page.locator('#lunar-distance').textContent(), `Topocentric distance ${expected.distance_km.toFixed(3)} km.`);
+      assert.match(await page.locator('#phase').textContent(), new RegExp(expected.phase_direction));
     } else {
       assert.equal(await page.locator('[data-angle="refracted_altitude"] th').textContent(), 'Altitude — with atmospheric refraction');
       assert.equal(await page.locator('[data-angle="refracted_zenith"] th').textContent(), 'Zenith angle — with atmospheric refraction');
+    }
+    if (id && process.env.AZIMUTH_BROWSER_RESULTS) {
+      observationsRecorded.push(await page.locator('#results').evaluate((node, id) => ({
+        id,
+        angles: Object.fromEntries([...node.querySelectorAll('tr[data-angle]')].map((row) => [
+          row.dataset.angle, { degrees: row.hasAttribute('data-degrees') ? Number(row.dataset.degrees) : null,
+            display: [...row.querySelectorAll('td')].map((cell) => cell.textContent) },
+        ])),
+        distance_km: Number(node.querySelector('#lunar-distance')?.dataset.km) || null,
+        phase: Number(node.querySelector('#phase')?.dataset.phase ?? NaN),
+        phase_direction: node.querySelector('#phase')?.textContent?.match(/Waxing|Waning/)?.[0],
+        illumination: Number(node.querySelector('#phase')?.dataset.illumination ?? NaN),
+        phase_display: node.querySelector('#phase')?.textContent || null,
+        distance_display: node.querySelector('#lunar-distance')?.textContent || null,
+        warnings: [...node.querySelectorAll('#warnings li')].map((item) => item.textContent),
+      }), id));
     }
   }
   assert.equal(kernels, 1, 'Kernel downloaded once across calculations and page navigation');
@@ -332,6 +354,11 @@ try {
   if (process.env.AZIMUTH_SCREENSHOTS) await page.screenshot({ path: `${root}test-results/home-mobile.png`, fullPage: true });
   const linksChecked = await checkPages(context);
   assert.deepEqual(pageErrors, []);
+  if (process.env.AZIMUTH_BROWSER_RESULTS) {
+    await writeFile(process.env.AZIMUTH_BROWSER_RESULTS, JSON.stringify({
+      site, browser: context.browser()?.version() ?? browserType.name(), observations: observationsRecorded,
+    }));
+  }
   console.log('Largest independent displayed azimuth/altitude residual (arcsec):', referenceDifferences);
   console.log(`${browserType.name()} ${context.browser()?.version() ?? process.env.AZIMUTH_BROWSER_CHANNEL ?? ''}: ${cases.length} observations, ${linksChecked} internal links/assets, worst angle difference ${maxDifference.toExponential(3)} arcsec, automatic Hipparcos load, browser restart, offline calculation and corruption recovery passed.`);
 } finally {

@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import unittest
 
-from engine.azimuth import PLANETS, angle_formats, dms_coordinate, moon_limbs, parse_utc
+from engine.azimuth import PLANETS, angle_formats, dms_coordinate, limb_azimuths, lunar_offsets, parse_utc
 from tests.cases import ENGINE, HORIZONS, STARS, horizon_observation, observation
 
 
@@ -43,7 +43,7 @@ class ScientificTests(unittest.TestCase):
     def test_bad_values_and_unknown_targets(self):
         for value in ({'temperature': -273}, {'pressure': -1}, {'elevation': float('inf')},
                       {'target': '1000000'}, {'target': '421'}, {'mode': 'sun'},
-                      {'mode': 'planets', 'target': 'Earth'}, {'mode': 'moon', 'model': 'other'}):
+                      {'mode': 'planets', 'target': 'Earth'}, {'mode': 'planets', 'target': 'Moon'}):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 ENGINE.calculate({**STARS[0], **value})
 
@@ -60,19 +60,16 @@ class ScientificTests(unittest.TestCase):
         self.assertTrue(any('near the horizon' in warning for warning in horizon['warnings']))
         self.assertEqual(ENGINE.calculate({**near, 'pressure': 0})['angles']['azimuth'], horizon['angles']['azimuth'])
 
-    def test_projected_and_legacy_limb(self):
-        diameter, lower, higher = moon_limbs(0, 60, 384400, 'projected')
-        offset = higher
-        self.assertGreater(offset, diameter / 2)
+    def test_spherical_limb(self):
+        radius, offset = lunar_offsets(60, 384400)
+        lower, higher = limb_azimuths(0, offset)
+        self.assertGreater(offset, radius)
         self.assertAlmostEqual(lower + higher, 360)
         # The distance from the centre ray to the vertical plane at the extremum equals the angular radius.
         self.assertAlmostEqual(math.cos(math.radians(60)) * math.sin(math.radians(offset)),
-                               math.sin(math.radians(diameter / 2)), places=14)
-        self.assertEqual(moon_limbs(0, 89.99, 384400, 'projected')[1:], (None, None))
-        self.assertEqual(moon_limbs(0, -89.99, 384400, 'projected')[1:], (None, None))
-        legacy_diameter, legacy_lower, legacy_higher = moon_limbs(0, 60, 384400, 'legacy')
-        self.assertAlmostEqual(legacy_higher, legacy_diameter / 2)
-        self.assertAlmostEqual(legacy_lower + legacy_higher, 360)
+                               math.sin(math.radians(radius)), places=14)
+        self.assertEqual(limb_azimuths(0, lunar_offsets(89.99, 384400)[1]), (None, None))
+        self.assertEqual(limb_azimuths(0, lunar_offsets(-89.99, 384400)[1]), (None, None))
 
     def test_independent_horizons(self):
         for case in HORIZONS:

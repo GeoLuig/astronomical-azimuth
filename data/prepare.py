@@ -7,7 +7,7 @@ from pathlib import Path
 from shutil import copyfile
 from tempfile import NamedTemporaryFile
 from urllib.request import urlopen
-from zipfile import ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / 'website/public'
@@ -113,11 +113,13 @@ def main():
     copyfile(ROOT / 'THIRD_PARTY_NOTICES.md', PUBLIC / 'downloads/THIRD_PARTY_NOTICES.md')
     copyfile(ROOT / 'docs/SCIENTIFIC_VALIDATION.md', PUBLIC / 'downloads/SCIENTIFIC_VALIDATION.md')
     copyfile(ROOT / 'data/README.md', PUBLIC / 'downloads/ASTRONOMICAL_DATA.md')
-    # Keep the approved desktop download byte-for-byte identical across website builds.
-    archive = ROOT / 'desktop/astronomical-azimuth-desktop.zip'
-    if digest(archive) != '87a38bdbfd23b94c09023fee93bb68ead5f0214f603485280d9f5eb04d644c62':
-        raise ValueError('The approved desktop archive failed its SHA-256 integrity check.')
-    copyfile(archive, PUBLIC / 'downloads' / archive.name)
+    with ZipFile(PUBLIC / 'downloads/astronomical-azimuth-desktop.zip', 'w') as archive:
+        for name in ('desktop/app.py', 'desktop/README.md', 'engine/azimuth.py', 'data/prepare.py', 'data/README.md',
+                     'requirements.txt', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'docs/SCIENTIFIC_VALIDATION.md',
+                     'docs/COMPLETE_SCIENTIFIC_AUDIT.md', 'docs/CODE_REVIEW.md', 'docs/SCIENTIFIC_VALIDATION_MATRIX.md',
+                     'website/src/content/sondrio.json'):
+            content = (ROOT / name).read_bytes().replace(b'\r\n', b'\n')
+            archive.writestr(ZipInfo(name), content, compress_type=ZIP_DEFLATED)
 
 
 if __name__ == '__main__':

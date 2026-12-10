@@ -4,7 +4,7 @@ const status = document.querySelector('#status');
 const resultBox = document.querySelector('#results');
 const angleRows = document.querySelector('#angle-rows');
 const phase = document.querySelector('#phase');
-const correction = document.querySelector('#limb-correction');
+const distance = document.querySelector('#lunar-distance');
 const warnings = document.querySelector('#warnings');
 const labels = {
   azimuth: 'Azimuth',
@@ -13,6 +13,7 @@ const labels = {
   refracted_altitude: 'Altitude — with atmospheric refraction',
   refracted_zenith: 'Zenith angle — with atmospheric refraction',
   semidiameter: 'Apparent lunar semidiameter', diameter: 'Lunar angular diameter',
+  azimuthal_semidiameter: 'Lunar azimuthal semidiameter',
   lower_limb: 'Minimum-azimuth limb (− offset)', higher_limb: 'Maximum-azimuth limb (+ offset)',
 };
 
@@ -64,11 +65,8 @@ function render(result) {
   }
   phase.hidden = result.illumination === undefined;
   if (!phase.hidden) {
-    const additional = result.additional_correction_arcsec;
-    if (additional === null) delete correction.dataset.arcsec;
-    else correction.dataset.arcsec = additional;
-    correction.textContent = `Additional correction (spherical offset minus legacy) ${additional === null ? 'undefined' : `${additional.toFixed(3)}″ per limb`}.`;
-    correction.hidden = false;
+    distance.dataset.km = result.distance_km;
+    distance.textContent = `Topocentric distance ${result.distance_km.toFixed(3)} km.`;
     phase.dataset.phase = result.phase;
     phase.dataset.illumination = result.illumination;
     phase.textContent = `Geocentric phase ${result.phase_direction} (${result.phase.toFixed(2)}°) · ${result.illumination.toFixed(2)}% illuminated`;
@@ -106,7 +104,7 @@ form.addEventListener('submit', async (event) => {
     latitude: coordinate('lat'), longitude: coordinate('lon'),
     utc: `${fields.get('date')}T${fields.get('time')}`,
   };
-  if (request.mode === 'moon') Object.assign(request, { model: fields.get('model'), elevation: fields.get('elevation') });
+  if (request.mode === 'moon') request.elevation = fields.get('elevation');
   else Object.assign(request, {
     target: preset ? (preset.value === 'custom' ? fields.get('hip') : preset.value) : fields.get('target'),
     temperature: fields.get('temperature'), pressure: fields.get('pressure'),

@@ -51,8 +51,7 @@ const description = moon
           <label class="field">Select a star or enter a Hipparcos number<select name="star" id="star-preset"><option value="11767">Polaris · HIP 11767</option><option value="54061">Dubhe · HIP 54061</option><option value="97649">Altair · HIP 97649</option><option value="32349">Sirius · HIP 32349</option><option value="30438">Canopus · HIP 30438</option><option value="custom">Custom</option></select></label>
           <label class="field" id="hip-field" hidden>Hipparcos number<input type="number" name="hip" min="1" max="120404" value="11767" disabled /></label>
         </> : moon ? <>
-          <label class="field">Limb model<select name="model"><option value="projected">Projected spherical disc</option><option value="legacy">Legacy azimuth offset</option></select></label>
-          <p class="fine">Limb azimuths are calculated for the full circular lunar disk, neglecting atmospheric refraction. The geometric limb positions do not necessarily correspond to the illuminated edge. <a href={`${base}lunar-limb-correction/`}>Lunar Limb Correction</a></p>
+          <p class="fine">The spherical model uses the Moon’s altitude to project the angular semidiameter into azimuth. Limb azimuths are calculated for the full circular lunar disk without atmospheric refraction. The geometric limb positions do not necessarily correspond to the illuminated edge. <a href={`${base}lunar-limb-correction/`}>Lunar Limb Correction</a></p>
         </> : <>
           <label class="field">Select a planet<select name="target"><option>Venus</option><option>Mars</option><option>Jupiter</option><option selected>Saturn</option></select></label>
           <p class="fine">For Jupiter and Saturn, DE421 provides the positions of their system barycenters rather than their planetary centers.</p>
@@ -76,7 +75,7 @@ const description = moon
         <div id="results" hidden>
           {moon && <p class="fine">Lunar coordinates and dimensions are calculated without atmospheric refraction.</p>}
           <div class="table-scroll"><table><thead><tr><th scope="col">Angle</th><th scope="col">Degrees</th><th scope="col">DMS</th><th scope="col">Gons</th></tr></thead><tbody id="angle-rows"></tbody></table></div>
-          {moon && <p id="limb-correction" hidden></p>}
+          {moon && <p id="lunar-distance"></p>}
           <p id="phase" hidden></p>
           <ul id="warnings" class="warning" hidden></ul>
         </div>

@@ -49,6 +49,5 @@ if __name__ == '__main__':
             case = {**case, 'elevation': 0}
             reference = None
         cases.append((case, reference))
-    cases.append(({**cases[len(STARS)][0], 'model': 'legacy'}, cases[len(STARS)][1]))
     print(json.dumps([{'request': case, 'expected': ENGINE.calculate(case), 'reference': reference}
                       for case, reference in cases], ensure_ascii=True))

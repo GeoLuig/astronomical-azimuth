@@ -1,5 +1,12 @@
 # Changelog
 
+## Calculator consolidation
+
+- Made the existing spherical projection the sole lunar limb calculation in the web and desktop applications.
+- Reported the lunar topocentric distance and angular and azimuthal semidiameters separately.
+- Synchronized the GitHub edits to the README, azimuth labels and four-planet menu. The shared engine also restricts planet targets to Venus, Mars, Jupiter and Saturn.
+- Rebuilt the desktop download from the current sources and added a comparative matrix of 112 observations.
+
 ## Website editorial update
 
 - Updated the navigation brand, homepage copy, calculator terminology and credits.
